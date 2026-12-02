@@ -6,25 +6,25 @@ function M.check()
   if vim.fn.has('nvim-0.11') == 1 then
     vim.health.ok('Neovim ' .. tostring(vim.version()))
   else
-    vim.health.error('Hace falta Neovim 0.11 o superior', 'Actualiza Neovim')
+    vim.health.error('Neovim 0.11 or newer is required', 'Update Neovim')
   end
 
   if vim.fn.executable('rg') == 1 then
-    vim.health.ok('ripgrep encontrado: ' .. vim.fn.exepath('rg'))
+    vim.health.ok('ripgrep found: ' .. vim.fn.exepath('rg'))
   else
-    vim.health.error('No se encuentra `rg` (ripgrep): sin él no se puede buscar', 'Instálalo: brew install ripgrep')
+    vim.health.error('`rg` (ripgrep) not found: searching is impossible without it', 'Install it: brew install ripgrep')
   end
 
   if pcall(require, 'which-key') then
-    vim.health.ok('which-key.nvim encontrado: el atajo se registra en which-key')
+    vim.health.ok('which-key.nvim found: the keymap is registered in which-key')
   else
-    vim.health.warn('which-key.nvim no encontrado (opcional)', 'Sin él, el atajo se crea con un mapeo normal')
+    vim.health.warn('which-key.nvim not found (optional)', 'Without it, the keymap is a plain mapping')
   end
 
   if pcall(require, 'nvim-treesitter') then
-    vim.health.ok('nvim-treesitter encontrado: la vista previa se resalta')
+    vim.health.ok('nvim-treesitter found: the preview is highlighted')
   else
-    vim.health.warn('nvim-treesitter no encontrado (opcional)', 'Sin él, la vista previa se ve sin resaltado')
+    vim.health.warn('nvim-treesitter not found (optional)', 'Without it, the preview has no highlighting')
   end
 end
 

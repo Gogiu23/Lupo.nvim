@@ -166,7 +166,9 @@ local function preview()
   if lang then pcall(vim.treesitter.start, S.pbuf, lang) end
 
   api.nvim_buf_clear_namespace(S.pbuf, pns, 0, -1)
-  pcall(api.nvim_buf_set_extmark, S.pbuf, pns, idx - 1, m.col - 1, { end_col = m.col - 1 + #S.query, hl_group = 'LupoMatch' })
+  -- longitud real del match: con comodín ya no coincide con #query
+  local _, ms, me = unpack(vim.fn.matchstrpos(lines[idx], core.pattern(S.query, S)))
+  if ms >= 0 then pcall(api.nvim_buf_set_extmark, S.pbuf, pns, idx - 1, ms, { end_col = me, hl_group = 'LupoMatch' }) end
   if S.repl then
     local new = vim.fn.substitute(lines[idx], core.pattern(S.query, S), vim.fn.escape(S.repl, '\\&'), 'g')
     pcall(api.nvim_buf_set_extmark, S.pbuf, pns, idx - 1, 0, { virt_lines = { { { '+ ' .. new, 'LupoAdd' } } } })
@@ -303,6 +305,8 @@ local HELP = {
   } },
   { 'Search bar (top)', {
     { 'type', 'live search; line 1 = Search, line 2 = Replace' },
+    { '*', 'wildcard: foo*bar matches any text in between' },
+    { '\\*', 'a literal asterisk' },
     { '<Tab>', 'switch between Search and Replace' },
     { '<CR>', 'jump to the results' },
     { '<Esc>', 'leave insert mode' },

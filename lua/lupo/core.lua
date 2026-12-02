@@ -3,19 +3,49 @@ local M = {}
 
 local MAX = 2000 -- shortcut: tope de coincidencias, subir o paginar si hace falta
 
--- Patrón de Vim equivalente a las opciones de búsqueda (literal, \V).
+-- Trozos literales de la consulta. `*` es un comodín (separa trozos) y `\*` un asterisco literal;
+-- n comodines dan n+1 trozos (pueden ser vacíos). Cualquier otro `\` es literal.
+local function parts(query)
+  local out, cur, i = {}, {}, 1
+  while i <= #query do
+    local c = query:sub(i, i)
+    if c == '\\' and query:sub(i + 1, i + 1) == '*' then
+      cur[#cur + 1], i = '*', i + 2
+    elseif c == '*' then
+      out[#out + 1], cur, i = table.concat(cur), {}, i + 1
+    else
+      cur[#cur + 1], i = c, i + 1
+    end
+  end
+  out[#out + 1] = table.concat(cur)
+  return out
+end
+
+-- false si la consulta es solo comodines (casaría con todo): no se busca.
+function M.has_literal(query)
+  return table.concat(parts(query)) ~= ''
+end
+
+local function join(query, esc, wildcard)
+  return table.concat(vim.tbl_map(esc, parts(query)), wildcard)
+end
+
+-- Patrón de Vim equivalente a las opciones de búsqueda (literal salvo el comodín, \V).
 function M.pattern(query, o)
   local w = o.whole
-  return '\\V' .. (o.case and '\\C' or '\\c') .. (w and '\\<' or '') .. vim.fn.escape(query, '\\') .. (w and '\\>' or '')
+  local body = join(query, function(s) return vim.fn.escape(s, '\\') end, '\\.\\*')
+  return '\\V' .. (o.case and '\\C' or '\\c') .. (w and '\\<' or '') .. body .. (w and '\\>' or '')
 end
 
 -- o = { root, target = '.', query, whole, case }; cb(matches, err, truncated)
 -- matches = { { file = ruta relativa a root, lnum, col, text } }, una por línea.
 function M.search(o, cb)
-  if o.query == '' then return cb({}) end
-  local args = { 'rg', '--vimgrep', '--no-heading', '--color=never', '--fixed-strings', o.case and '-s' or '-i' }
+  if not M.has_literal(o.query) then return cb({}) end
+  -- regex de rg con todo escapado salvo el comodín (solo los metacaracteres de Rust regex)
+  local regex = join(o.query, function(s) return (s:gsub('[\\.+*?()|%[%]{}^$]', '\\%0')) end, '.*')
+  local args = { 'rg', '--vimgrep', '--no-heading', '--color=never', o.case and '-s' or '-i' }
   if o.whole then table.insert(args, '-w') end
-  vim.list_extend(args, { '--', o.query, o.target or '.' })
+  vim.list_extend(args, { '--', regex, o.target or '.' })
 
   local ok, err = pcall(vim.system, args, { cwd = o.root, text = true }, function(r)
     vim.schedule(function()

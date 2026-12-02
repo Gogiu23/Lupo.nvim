@@ -10,6 +10,7 @@ Busca texto en todo tu proyecto desde un panel lateral y, si quieres, reempláza
 
 - **Panel lateral** a la derecha con el título `Lupo.nvim` en gradiente de azul claro a oscuro, una barra de texto arriba (líneas `Search` y `Replace`) y la guía de atajos (en inglés) sobre los resultados.
 - **Búsqueda en vivo**: escribes en la barra y los resultados se actualizan al momento.
+- **Comodín `*`**: `foo*bar` encuentra `foo123bar` y `foo bar`. Para buscar un asterisco de verdad, `\*`. Un `*` solo no busca nada.
 - **Popup de ayuda** con `g?`: lista todos los atajos del plugin.
 - **Ámbito de proyecto por defecto** (raíz git del fichero actual, o el directorio de trabajo). Con `t` cambia a la carpeta o al fichero actual. Respeta `.gitignore`.
 - **Resultados agrupados por fichero**, buscados en segundo plano con [ripgrep](https://github.com/BurntSushi/ripgrep), sin bloquear Neovim.
@@ -29,6 +30,8 @@ Busca texto en todo tu proyecto desde un panel lateral y, si quieres, reempláza
 | Tecla | Acción |
 |---|---|
 | escribir | búsqueda en vivo; línea 1 = `Search`, línea 2 = `Replace` |
+| `*` | comodín: `foo*bar` casa con cualquier texto entre `foo` y `bar` |
+| `\*` | un asterisco literal |
 | `<Tab>` | alternar entre `Search` y `Replace` |
 | `<CR>` | saltar a los resultados |
 | `<Esc>` | salir del modo insertar |
@@ -89,7 +92,8 @@ Colores: el título usa `LupoG1`…`LupoG9` (una letra cada uno, de `#9BE7FF` a 
 
 ## Límites conocidos
 
-- Búsqueda y reemplazo literales (sin regex), por línea: se reemplazan todas las ocurrencias de las líneas elegidas.
+- Búsqueda literal salvo el comodín `*` (sin regex). El comodín es voraz y no cruza líneas, y el reemplazo es siempre texto literal.
+- El reemplazo es por línea: se sustituyen todas las ocurrencias de las líneas elegidas.
 - Máximo 2000 líneas de resultados.
 
 ## Tests
