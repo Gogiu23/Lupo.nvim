@@ -8,7 +8,9 @@ Busca texto en todo tu proyecto desde un panel lateral y, si quieres, reempláza
 
 ## Funciones
 
-- **Panel lateral** a la derecha con los atajos como guía en el título, la búsqueda actual, el reemplazo y el número de coincidencias.
+- **Panel lateral** a la derecha con el título `Lupo.nvim` en gradiente de azul claro a oscuro, una barra de texto arriba (líneas `Search` y `Replace`) y la guía de atajos (en inglés) sobre los resultados.
+- **Búsqueda en vivo**: escribes en la barra y los resultados se actualizan al momento.
+- **Popup de ayuda** con `g?`: lista todos los atajos del plugin.
 - **Ámbito de proyecto por defecto** (raíz git del fichero actual, o el directorio de trabajo). Con `t` cambia a la carpeta o al fichero actual. Respeta `.gitignore`.
 - **Resultados agrupados por fichero**, buscados en segundo plano con [ripgrep](https://github.com/BurntSushi/ripgrep), sin bloquear Neovim.
 - **Vista previa flotante** a la izquierda del panel, con resaltado de treesitter y la coincidencia marcada. Sigue al cursor.
@@ -20,12 +22,23 @@ Busca texto en todo tu proyecto desde un panel lateral y, si quieres, reempláza
 
 ## Atajos
 
-`<Space>ss` abre el panel. Dentro, en modo normal:
+`<Space>ss` abre el panel con el cursor en la barra de búsqueda (rellena con la palabra bajo el cursor). Pulsa `g?` para ver esta lista dentro de Neovim.
+
+**Barra de búsqueda (arriba)**
 
 | Tecla | Acción |
 |---|---|
-| `s` | buscar (por defecto, la palabra bajo el cursor) |
-| `r` | definir el reemplazo |
+| escribir | búsqueda en vivo; línea 1 = `Search`, línea 2 = `Replace` |
+| `<Tab>` | alternar entre `Search` y `Replace` |
+| `<CR>` | saltar a los resultados |
+| `<Esc>` | salir del modo insertar |
+| `q` / `g?` | cerrar / ayuda (en modo normal) |
+
+**Resultados**
+
+| Tecla | Acción |
+|---|---|
+| `s` / `r` | editar `Search` / `Replace` |
 | `w` | alternar palabra completa |
 | `c` | alternar sensible a mayúsculas |
 | `t` | cambiar ámbito: proyecto → carpeta → fichero actual |
@@ -33,6 +46,7 @@ Busca texto en todo tu proyecto desde un panel lateral y, si quieres, reempláza
 | `R` | reemplazar en esta línea |
 | `A` | reemplazar en todas las líneas no excluidas |
 | `⏎` | abrir el resultado en la ventana de origen |
+| `g?` | ayuda con todos los atajos |
 | `q` | cerrar |
 
 ## Requisitos
@@ -71,7 +85,7 @@ require('lupo').setup()
 | `preview.width` | `90` | ancho máximo de la vista previa |
 | `preview.height` | `15` | alto máximo de la vista previa |
 
-Colores: Lupo define los grupos `LupoTitle`, `LupoKey`, `LupoDim`, `LupoFile`, `LupoLnum`, `LupoMatch`, `LupoOff`, `LupoAdd` y `LupoBorder`. Todos enlazan a grupos estándar, así que los puedes redefinir en tu tema.
+Colores: el título usa `LupoG1`…`LupoG9` (una letra cada uno, de `#9BE7FF` a `#1D4FD8`). Además Lupo define `LupoKey`, `LupoDim`, `LupoFile`, `LupoLnum`, `LupoMatch`, `LupoOff`, `LupoAdd` y `LupoBorder`. Todos enlazan a grupos estándar, así que los puedes redefinir en tu tema.
 
 ## Límites conocidos
 
