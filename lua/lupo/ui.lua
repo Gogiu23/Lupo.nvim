@@ -276,6 +276,9 @@ function M.open()
     api.nvim_set_current_win(S.win)
     return prompt_search()
   end
+  if vim.fn.executable('rg') == 0 then
+    return vim.notify('Lupo: falta `rg` (ripgrep). Instálalo y revisa :checkhealth lupo', vim.log.levels.ERROR)
+  end
   define_highlights()
 
   local origin, file = api.nvim_get_current_win(), api.nvim_buf_get_name(0)

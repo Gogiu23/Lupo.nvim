@@ -39,7 +39,9 @@ Busca texto en todo tu proyecto desde un panel lateral y, si quieres, reempláza
 
 - Neovim 0.11 o superior.
 - `rg` (ripgrep) en el `PATH`.
-- which-key.nvim (opcional: sin él, el atajo se crea con un mapeo normal).
+- which-key.nvim y nvim-treesitter (opcionales: sin ellos el atajo es un mapeo normal y la preview no se resalta).
+
+Ejecuta `:checkhealth lupo` para comprobar que todo está en su sitio. Si falta `rg`, Lupo avisa al abrirse.
 
 ## Instalación
 
